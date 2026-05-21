@@ -1,4 +1,4 @@
-# Triggering production redeployment to update NextToken API Key
+# Triggering new deployment to apply updated env variables in Vercel
 import sys
 from pathlib import Path
 

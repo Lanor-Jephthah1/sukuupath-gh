@@ -1,357 +1,479 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import ThemeToggle from '../components/ThemeToggle';
+import { useAppTheme } from '../hooks/useAppTheme';
 
 const translations = {
   English: {
-    heroTitle: <>Learn better in <span className="text-primary italic">English</span> and <span className="text-secondary">Ghanaian</span> languages.</>,
-    heroSub: "SukuuPath GH combines cutting-edge AI with local linguistic expertise to help students master academic terms in Twi, Ewe, Ga, Fante, and more.",
-    getStarted: "Get Started",
-    signIn: "Sign In",
-    featureHeading: "Academic excellence without barriers.",
-    featureSub: "We leverage advanced LLMs fine-tuned on Ghanaian educational curricula and native languages to provide context-aware learning.",
-    feature1Title: "Academic Glossary",
-    feature1Desc: "Access thousands of academic terms explained in plain English and localized dialects for better retention.",
-    feature2Title: "Simplify Terms",
-    feature2Desc: 'Complex theories made simple. Ask our AI to "Explain it like I\'m 5" in Twi or English instantly.',
-    feature3Title: "Practice Quizzes",
-    feature3Desc: "Test your knowledge with adaptive quizzes that adjust to your learning pace and language preference.",
-    bridgeTheGap: "Bridge the Gap",
-    scholarText: "Empowering the next generation of scholars.",
-    instantDialect: "Instant Dialect Support",
-    dialectText: "Translate complex biology or math terms into Fante in seconds.",
-    supportTitle: "24/7 Academic Support",
-    aiText: "\"Mema wo akye! How can I help you with your essay today?\"",
-    trustedBy: "Trusted by Students From"
+    eyebrow: 'Academic & Engineering Platform · Ghana',
+    heroTitle: (
+      <>
+        Learn better in <span className="underline decoration-zinc-300 dark:decoration-zinc-700 underline-offset-4">English</span> and Ghanaian languages.
+      </>
+    ),
+    heroSub:
+      'SukuuPath GH pairs academic translation, structured study tools, and an English–Twi code-switching Python IDE so university students can reason through technical material without language friction.',
+    getStarted: 'Get Started',
+    signIn: 'Sign In',
+    featureHeading: 'Built for Ghanaian university coursework.',
+    featureSub:
+      'Focused academic tooling across translation, concept simplification, exam preparation, and software engineering practice.',
+    feature1Title: 'Code-Switching IDE',
+    feature1Desc:
+      'Write and test Python in the browser while debugging naturally in English, Twi, or fluid English–Twi code-switching.',
+    feature2Title: 'Academic Translation',
+    feature2Desc:
+      'Translate lecture notes and technical definitions accurately between English, Twi, Ewe, Ga, and Fante.',
+    feature3Title: 'Concept Simplifier',
+    feature3Desc:
+      'Break down dense textbook passages into clear, structured explanations without losing technical precision.',
+    feature4Title: 'Practice Quizzes & Notes',
+    feature4Desc:
+      'Generate MCQs, short-answer drills, and revision summaries directly from your uploaded course documents.',
+    trustedBy: 'Used by students across',
   },
   Twi: {
-    heroTitle: <>Sua adeɛ yie wɔ <span className="text-primary italic">Borɔfo</span> ne <span className="text-secondary">Ghana</span> kasa ahorow mu.</>,
-    heroSub: "SukuuPath GH de AI nimdeɛ ne mpɔtam kasa ho nyansa abom de boa asukuufoɔ ma wɔte adesua mu nsɛm ase wɔ Twi, Ewe, Ga, Fante ne nea ɛkeka ho mu.",
-    getStarted: "Hyɛ Aseɛ",
-    signIn: "Kɔ Mu",
-    featureHeading: "Nimdeɛ pa a akwansideɛ nni mu.",
-    featureSub: "Yɛde LLMs a wɔahyehyɛ no yie wɔ Ghana adesua nhyehyɛeɛ ne mpɔtam kasa mu di dwuma de ma adesua tebea a ɛfata.",
-    feature1Title: "Adesua Nsɛmfua Nkyerɛaseɛ",
-    feature1Desc: "Nya adesua nsɛmfua mpempem pii a wɔakyerɛkyerɛ mu wɔ Borɔfo ne mpɔtam kasa mu ama woate aseɛ yie.",
-    feature2Title: "Ma Nsɛmfua Nyɛ Mmerɛ",
-    feature2Desc: 'Nneɛma a emu yɛ den bɛyɛ mmerɛ. Bisa yɛn AI sɛ "Kyerɛkyerɛ mu te sɛ nea madi mfeɛ 5" wɔ Twi anaa Borɔfo mu ntɛm ara.',
-    feature3Title: "Sɔ Wo Ho Hwɛ",
-    feature3Desc: "Sɔ wo nimdeɛ hwɛ denam nsɔhwɛ a ɛsesa ma ɛne wo pɛ a wopɛ wɔ adesua mu ne kasa fã so.",
-    bridgeTheGap: "Pata Ntam KWAN Nno",
-    scholarText: "Ma awo ntoatoasoɔ a ɛreba no ahoɔden.",
-    instantDialect: "Kasa Mmoa A Ɛyɛ Ntɛm",
-    dialectText: "Kyerɛ nsɛmfua a emu yɛ den ase kɔ Fante mu wɔ nnawɔtwe kakraa bi mu.",
-    supportTitle: "Adesua mu Mmoa Nyinaa Dabiara",
-    aiText: "\"Mema wo akye! Mɛyɛ dɛn aboa wo wɔ wo twerɛ no mu nɛ?\"",
-    trustedBy: "Asukuufoɔ a Wɔde Wɔn Ho To Yɛn So"
+    eyebrow: 'Adesua ne Mfididwuma Platform · Ghana',
+    heroTitle: (
+      <>
+        Sua adeɛ yie wɔ <span className="underline decoration-zinc-300 dark:decoration-zinc-700 underline-offset-4">Borɔfo</span> ne Ghana kasa ahorow mu.
+      </>
+    ),
+    heroSub:
+      'SukuuPath GH ka kasa nkyerɛaseɛ, adesua nnwinnadeɛ, ne Python Code Lab a ɛte Borɔfo ne Twi code-switching ase bom ma suapɔn asukuufoɔ.',
+    getStarted: 'Hyɛ Aseɛ',
+    signIn: 'Kɔ Mu',
+    featureHeading: 'Wɔahyehyɛ ama Ghana suapɔn adesua.',
+    featureSub:
+      'Adesua nnwinnadeɛ a ɛboa kasa nkyerɛaseɛ, nsɛm a emu yɛ den nkyerɛkyerɛmu, nsɔhwɛ ahoboa, ne kɔmputa so dwumadi.',
+    feature1Title: 'Code-Switching IDE',
+    feature1Desc:
+      'Twerɛ na sɔ Python code hwɛ wɔ browser mu bere a wode Borɔfo ne Twi bɔ nkɔmmɔ siesie mfomsoɔ.',
+    feature2Title: 'Adesua Nkyerɛaseɛ',
+    feature2Desc:
+      'Kyerɛ adesua krataa ne nsɛmfua ase pɛpɛɛpɛ wɔ Borɔfo, Twi, Ewe, Ga, ne Fante mu.',
+    feature3Title: 'Ma Nsɛmfua Nyɛ Mmerɛ',
+    feature3Desc:
+      'Kyerɛkyerɛ adesua mu nsɛm a emu yɛ den mu ma no mu nna hɔ yie.',
+    feature4Title: 'Sɔ Wo Ho Hwɛ & Notes',
+    feature4Desc:
+      'Yɛ nsɔhwɛ nsɛmmisa ne adesua nsɛm tiawa firi wo krataa a wode aba no mu.',
+    trustedBy: 'Asukuufoɔ a wɔde di dwuma wɔ',
   },
   Ewe: {
-    heroTitle: <>Srɔ̃ nu nyuie le <span className="text-primary italic">Eŋlisigbe</span> kple <span className="text-secondary">Ghana</span> gbewo me.</>,
-    heroSub: "SukuuPath GH tsɔ AI kple mpɔtam gbewo ƒe sidzedze kpe ɖe enu be wòakpe ɖe sukuviwo ŋu woase nusɔsrɔ̃ ƒe nyawo gɔme le Twi, Ewe, Ga, Fante kple bubuawo me.",
-    getStarted: "Dze Egɔme",
-    signIn: "Ge Ðe Eme",
-    featureHeading: "Nususrɔ̃ nyui si mexe mɔ na o.",
-    featureSub: "Míezãa LLMs siwo wode ho ɖe Ghana ƒe nusɔsrɔ̃ kple dzɔtsoƒegbewo me be wòana nusɔsrɔ̃ si sɔ kple nɔnɔmea.",
-    feature1Title: "Nusɔsrɔ̃ Ŋuti Nyawo",
-    feature1Desc: "Kpɔ nusɔsrɔ̃ ƒe nya akpe akpe aɖewo siwo gɔme woɖe le Eŋlisigbe kple mpɔtam gbewo me be nàse wo gɔme nyuie.",
-    feature2Title: "Na Nyawo Nanya Se",
-    feature2Desc: 'Nusiwo gɔmèsese sesẽ la bɔbɔ. Bia míaƒe AI se be "Ðe egɔme nam abe ɖe mexɔ ƒe 5 ene" le Twi alo Eŋlisigbe me enumake.',
-    feature3Title: "Dodokpɔwo Dodokpɔ",
-    feature3Desc: "Kpɔ wò sidzedze dze mɔ to dodokpɔ siwo trɔna ɖe wò nusɔsrɔ̃ ƒe ablaɖeɖe kple gbe si nèlɔ̃na ŋu.",
-    bridgeTheGap: "Tsɔ Dzi le Eme",
-    scholarText: "Ame yeyewo kpekpe ɖe ŋu be woanyo.",
-    instantDialect: "Gbeŋutinya Kpekpeɖeŋu Enumake",
-    dialectText: "Ðe nya sesẽwo gɔme ɖe Fante me le sekuŋti ʋɛ aɖewo megbe.",
-    supportTitle: "Amedzro Kpekpeɖeŋu Ŋkeke 24",
-    aiText: "\"Mema wo akye! Aleke mateŋu akpe ɖe ŋuwò egbea?\"",
-    trustedBy: "Sukuvi Siwo Tso Kafu Mía"
+    eyebrow: 'Nusɔsrɔ̃ kple Mɔ̃ɖaŋu Platform · Ghana',
+    heroTitle: (
+      <>
+        Srɔ̃ nu nyuie le <span className="underline decoration-zinc-300 dark:decoration-zinc-700 underline-offset-4">Eŋlisigbe</span> kple Ghana gbewo me.
+      </>
+    ),
+    heroSub:
+      'SukuuPath GH tsɔ gbegɔmeɖeɖe, nusɔsrɔ̃ ƒe dɔwɔnuwo, kple Python Code Lab kpe ɖe enu na yunivɛsiti sukuviwo.',
+    getStarted: 'Dze Egɔme',
+    signIn: 'Ge Ðe Eme',
+    featureHeading: 'Wotu na Ghana yunivɛsiti nusɔsrɔ̃.',
+    featureSub:
+      'Nusɔsrɔ̃ ƒe dɔwɔnu siwo kpena ɖe gbegɔmeɖeɖe, nya sesẽwo ɖeɖe, dodokpɔ dzadzraɖo, kple coding ŋu.',
+    feature1Title: 'Code-Switching IDE',
+    feature1Desc:
+      'Ŋlɔ eye nàdo Python code kpɔ le browser me esime nèle gbe sia gbe zãm tsɔ le kuxiwo gbɔ kpɔm.',
+    feature2Title: 'Nusɔsrɔ̃ Gbegɔmeɖeɖe',
+    feature2Desc:
+      'Ðe agbalẽwo kple nusɔsrɔ̃ ƒe nyawo gɔme le Eŋlisigbe, Twi, Ewe, Ga, kple Fante me.',
+    feature3Title: 'Na Nyawo Nanya Se',
+    feature3Desc:
+      'Ðe nusɔsrɔ̃ ƒe nya sesẽwo me kɔtɛ be woase wo gɔme bɔbɔe.',
+    feature4Title: 'Dodokpɔwo kple Notes',
+    feature4Desc:
+      'Wɔ dodokpɔ biabiawo kple nuxexlẽ kpuie tso wò agbalẽwo me.',
+    trustedBy: 'Sukuviwo le ezãm le',
   },
   Ga: {
-    heroTitle: <>Kasemɔ nɔ kpakpa yɛ <span className="text-primary italic">Bɔfo</span> kɛ <span className="text-secondary">Ghana</span> wiemɔi amli.</>,
-    heroSub: "SukuuPath GH kɛ AI kɛ he wiemɔ he nilee ekpe kɛ ye ebua skulbii koni amɛnu tsɔsemɔ wiemɔi shishi yɛ Twi, Ewe, Ga, Fante kɛ nɔ eko amli.",
-    getStarted: "Jee Shishi",
-    signIn: "Bote Mli",
-    featureHeading: "Nilee kpakpa ni agbó bɛ mli.",
-    featureSub: "Wɔ kɛ LLMi ni atsɔse yɛ Ghana tsɔsemɔ gbɛjianɔtoi kɛ he wiemɔi amli di duma kɛ hã tsɔsemɔ ni tsɔɔ nii amli.",
-    feature1Title: "Tsɔsemɔ Wiemɔi A-shishitsɔɔmɔ",
-    feature1Desc: "Ná tsɔsemɔ wiemɔi akpei abɔ ni atsɔɔ shishi yɛ Bɔfo kɛ he wiemɔi amli koni anu shishi kpakpa.",
-    feature2Title: "Hã Wiemɔi Ayɛ Mlamla",
-    feature2Desc: 'Nii ni mli wa tsɔ mlamla. Bi wɔ AI lɛ akɛ "Tsɔɔmɔ mli ohã mi tamɔ nɔ ni miye afii 5" yɛ Twi loo Bɔfo mli oya nɔŋŋ.',
-    feature3Title: "Mlihãmɔ Kai Dodokpɔ",
-    feature3Desc: "Kɛ ohe kai kɛ dodokpɔi ni tsakeɔ kɛkɔɔ onikaksemɔ he kɛ wiemɔ ni osumɔɔ lɛ sɔ mli ohe.",
-    bridgeTheGap: "Ka Mli lɛ Nyia",
-    scholarText: "Wɔwo tsutsu gbɔmɛi hewalɛ.",
-    instantDialect: "Wiemɔ Hãmɔ Oya",
-    dialectText: "Tsɔɔmɔ nii ni mli wa shishi yɛ Fante mli nɔŋŋ.",
-    supportTitle: "Daa Gbi Nilee Mli Yelikɛbuamɔ",
-    aiText: "\"Mema wo akye! Te manyɛ maye mibua o po tsɔmɔ ŋmɛnɛ?\"",
-    trustedBy: "Skulbii Kpɛlɛ Wɔ Nɔ Yɛ"
+    eyebrow: 'Nikasemɔ kɛ Engineering Platform · Ghana',
+    heroTitle: (
+      <>
+        Kasemɔ nɔ kpakpa yɛ <span className="underline decoration-zinc-300 dark:decoration-zinc-700 underline-offset-4">Bɔfo</span> kɛ Ghana wiemɔi amli.
+      </>
+    ),
+    heroSub:
+      'SukuuPath GH kɛ shishitsɔɔmɔ, nikasemɔ dɛŋdadei, kɛ Python Code Lab ekpe kɛ ye ebua skulbii yɛ Ghana.',
+    getStarted: 'Jee Shishi',
+    signIn: 'Bote Mli',
+    featureHeading: 'Ato he gbɛjianɔ hã Ghana yunivɛsiti nikasemɔ.',
+    featureSub:
+      'Nikasemɔ dɛŋdadei kɛhã wiemɔ shishitsɔɔmɔ, nɔ ni mli wa mlitsɔɔmɔ, kɛ coding nikasemɔ.',
+    feature1Title: 'Code-Switching IDE',
+    feature1Desc:
+      'Ŋmaa ni oka Python code okwɛ yɛ browser mli ni okɛ Bɔfo kɛ Twi atsu nii.',
+    feature2Title: 'Wiemɔ Shishitsɔɔmɔ',
+    feature2Desc:
+      'Tsɔɔ nikasemɔ woji ashishi yɛ Bɔfo, Twi, Ewe, Ga, kɛ Fante mli.',
+    feature3Title: 'Hã Wiemɔi Ayɛ Mlamla',
+    feature3Desc:
+      'Tsɔɔ nikasemɔ wiemɔi ni mli wa mli faŋŋ koni anu shishi oya.',
+    feature4Title: 'Dodokpɔi kɛ Notes',
+    feature4Desc:
+      'Bɔ dodokpɔ sanebimɔi kɛ woji amli kukuji kɛjɛ onikasemɔ woji amli.',
+    trustedBy: 'Skulbii kɛtsuɔ nii yɛ',
   },
   Fante: {
-    heroTitle: <>Sua adze yie wɔ <span className="text-primary italic">Borɔfo</span> nna <span className="text-secondary">Ghana</span> kasa hɔn mu.</>,
-    heroSub: "SukuuPath GH dze AI nyimdzi nna mpɔtam kasa ho nyansa abom dze aboa asukuufo ma wɔatse adzesua mu nsɛm ase wɔ Twi, Ewe, Ga, Fante nda dza ɔkeka ho mu.",
-    getStarted: "Hyɛ Ase",
-    signIn: "Kɔ Mu",
-    featureHeading: "Nyimdzi pa a akwansidzi nnyi mu.",
-    featureSub: "Yɛdze LLMs a wɔahyehyɛ no yie wɔ Ghana adzesua nhyehyɛɛ nna mpɔtam kasa mu dzi dwuma dze ma adzesua tsebea a ɔfata.",
-    feature1Title: "Adzesua Nsɛmfua Nkyerɛase",
-    feature1Desc: "Nya adzesua nsɛmfua mpempem pii a wɔakyerɛkyerɛ mu wɔ Borɔfo nda mpɔtam kasa mu a ɔbɛma aatse ase yie.",
-    feature2Title: "Ma Nsɛmfua Nyɛ Mberɛw",
-    feature2Desc: 'Ndzɛmba a emu yɛ dzen yɛ mberɛw. Bisa hɛn AI dɛ "Kyerɛkyerɛ mu tsɛ dɛ dza maadzi mfe 5" wɔ Twi anaa Borɔfo mu ntɛm ara.',
-    feature3Title: "Sɔ Wo Ho Hwɛ",
-    feature3Desc: "Sɔ wo nyimdzi hwɛ tsirmu nsɔhwɛ a ɔsesa ma ɔnna wo pɛ a epɛ wɔ adzesua mu nna kasa fã so.",
-    bridgeTheGap: "Kwan No Ntse",
-    scholarText: "Ma adzesuafo a woriba no ahoɔdzen.",
-    instantDialect: "Kasa Mboa Ntsɛm Ara",
-    dialectText: "Kyerɛ nsɛmfua a ɔyɛ dzen ase kɔ Fante mu wɔ sikafo hɔ.",
-    supportTitle: "Adzesua Mboa Ndapaa",
-    aiText: "\"Mema wo akye! Mbɛboa wo dɛn ndɛ wɔ wo adzesua mu?\"",
-    trustedBy: "Asukuufo A Wɔdze Hɔn Ho To Hɛn Do"
-  }
+    eyebrow: 'Adzesua na Engineering Platform · Ghana',
+    heroTitle: (
+      <>
+        Sua adze yie wɔ <span className="underline decoration-zinc-300 dark:decoration-zinc-700 underline-offset-4">Borɔfo</span> nna Ghana kasa hɔn mu.
+      </>
+    ),
+    heroSub:
+      'SukuuPath GH dze kasa nkyerɛase, adzesua ndwinnadze, na Python Code Lab abom dze aboa suapɔn asukuufo.',
+    getStarted: 'Hyɛ Ase',
+    signIn: 'Kɔ Mu',
+    featureHeading: 'Wɔahyehyɛ ama Ghana suapɔn adzesua.',
+    featureSub:
+      'Adzesua ndwinnadze a ɔboa kasa nkyerɛase, nsɛm a emu yɛ dzen nkyerɛkyerɛmu, na coding.',
+    feature1Title: 'Code-Switching IDE',
+    feature1Desc:
+      'Kyerɛw na sɔ Python code hwɛ wɔ browser mu ber a edze Borɔfo na Twi dzi dwuma.',
+    feature2Title: 'Adzesua Nkyerɛase',
+    feature2Desc:
+      'Kyerɛ adzesua nwoma na nsɛmfua ase wɔ Borɔfo, Twi, Ewe, Ga, na Fante mu.',
+    feature3Title: 'Ma Nsɛmfua Nyɛ Mberɛw',
+    feature3Desc:
+      'Kyerɛkyerɛ nsɛm a emu yɛ dzen mu ma no mu nda hɔ yie.',
+    feature4Title: 'Sɔ Wo Ho Hwɛ & Notes',
+    feature4Desc:
+      'Yɛ nsɔhwɛ nsɛmbisa na adzesua nsɛm tsiawa fi wo nwoma mu.',
+    trustedBy: 'Asukuufo a wɔdze dzi dwuma wɔ',
+  },
 };
 
 const SplashWelcome = () => {
   const navigate = useNavigate();
+  const { theme, toggleTheme } = useAppTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [currentLang, setCurrentLang] = useState('English');
 
   const availableLangs = ['English', 'Twi', 'Ewe', 'Ga', 'Fante'];
   const t = translations[currentLang];
 
+  const scrollTo = (id) => {
+    setIsMobileMenuOpen(false);
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
-    <div className="bg-surface font-body text-on-surface antialiased overflow-x-hidden min-h-screen transition-colors duration-500">
-      {/* Subtle Background Texture */}
-      <div className="fixed inset-0 kente-pattern pointer-events-none"></div>
+    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0B0F17] text-zinc-900 dark:text-zinc-100 font-body antialiased transition-colors duration-200">
+      {/* Top Navigation */}
+      <header className="sticky top-0 z-50 h-14 border-b border-zinc-200 dark:border-zinc-800 bg-white/90 dark:bg-[#0F1521]/90 backdrop-blur-md">
+        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between">
+          <button
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="flex items-center gap-2.5 focus:outline-none"
+          >
+            <div className="w-7 h-7 rounded-md bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 flex items-center justify-center font-mono font-bold text-xs tracking-tighter">
+              SP
+            </div>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-[15px] font-headline font-bold tracking-tight text-zinc-900 dark:text-white">
+                SukuuPath
+              </span>
+              <span className="text-[11px] font-mono font-medium text-zinc-500 dark:text-zinc-400">GH</span>
+            </div>
+          </button>
 
-      {/* Main Navigation Shell */}
-      <header className="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50 flex justify-between items-center w-full px-6 py-4 transition-colors duration-500">
-        <div className="flex items-center gap-2">
-          <div className="w-10 h-10 bg-gradient-to-br from-primary to-primary-container rounded-xl flex items-center justify-center text-white">
-            <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>auto_stories</span>
-          </div>
-          <span className="text-xl font-bold tracking-tighter text-blue-900 font-headline">SukuuPath GH</span>
-        </div>
-        <div className="hidden md:flex items-center gap-6">
-          <nav className="flex gap-6">
-            <button onClick={() => document.getElementById('features')?.scrollIntoView({behavior: 'smooth'})} className="text-slate-500 hover:text-blue-900 font-bold transition-colors font-headline text-sm py-1">Features</button>
-            <button onClick={() => document.getElementById('partners')?.scrollIntoView({behavior: 'smooth'})} className="text-slate-500 hover:text-blue-900 font-bold transition-colors font-headline text-sm py-1">Partners</button>
-            <button onClick={() => document.getElementById('about')?.scrollIntoView({behavior: 'smooth'})} className="text-slate-500 hover:text-blue-900 font-bold transition-colors font-headline text-sm py-1">About</button>
-          </nav>
-          <div className="flex items-center gap-3">
-            <span className="material-symbols-outlined text-on-surface-variant cursor-pointer hover:bg-slate-50 p-2 rounded-full transition-colors">language</span>
-            <span className="material-symbols-outlined text-on-surface-variant cursor-pointer hover:bg-slate-50 p-2 rounded-full transition-colors">notifications</span>
-          </div>
-        </div>
-        <button 
-          onClick={() => setIsMobileMenuOpen(true)}
-          className="md:hidden text-on-surface hover:text-primary transition-colors">
-          <span className="material-symbols-outlined text-2xl">menu</span>
-        </button>
-      </header>
-
-      {/* Mobile Menu Popup */}
-      <div 
-        className={`fixed inset-0 z-[100] transition-opacity duration-300 ${isMobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
-        <div className="absolute inset-0 bg-black/20 backdrop-blur-sm" onClick={() => setIsMobileMenuOpen(false)}></div>
-        <div className={`absolute top-0 right-0 w-[80%] max-w-sm h-full bg-surface-container-lowest shadow-2xl transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
-          <div className="flex justify-between items-center p-6 border-b border-outline-variant/10">
-            <span className="text-lg font-black text-primary tracking-tighter font-headline">SukuuPath GH</span>
-            <button onClick={() => setIsMobileMenuOpen(false)} className="text-on-surface-variant hover:text-error transition-colors p-1 rounded-full hover:bg-error/10">
-              <span className="material-symbols-outlined">close</span>
+          <nav className="hidden md:flex items-center gap-6 text-[13px] font-medium text-zinc-600 dark:text-zinc-400">
+            <button onClick={() => scrollTo('features')} className="hover:text-zinc-900 dark:hover:text-white transition-colors">
+              Features
             </button>
-          </div>
-          <nav className="p-6 flex flex-col gap-6">
-            <button onClick={() => { setIsMobileMenuOpen(false); document.getElementById('features')?.scrollIntoView({behavior: 'smooth'}); }} className="text-left text-on-surface-variant hover:text-primary transition-all font-headline font-semibold text-lg hover:translate-x-2">Features</button>
-            <button onClick={() => { setIsMobileMenuOpen(false); document.getElementById('partners')?.scrollIntoView({behavior: 'smooth'}); }} className="text-left text-on-surface-variant hover:text-primary transition-all font-headline font-semibold text-lg hover:translate-x-2">Our Partners</button>
-            <button onClick={() => { setIsMobileMenuOpen(false); document.getElementById('about')?.scrollIntoView({behavior: 'smooth'}); }} className="text-left text-on-surface-variant hover:text-primary transition-all font-headline font-semibold text-lg hover:translate-x-2">About Us</button>
-            <hr className="border-outline-variant/20 my-2" />
-            <button 
-              onClick={() => { setIsMobileMenuOpen(false); navigate('/login'); }}
-              className="w-full py-4 bg-surface-container hover:bg-surface-container-high text-on-surface font-headline font-bold rounded-xl active:scale-95 transition-transform">
+            <button onClick={() => navigate('/code-lab')} className="hover:text-zinc-900 dark:hover:text-white transition-colors">
+              Code Lab
+            </button>
+            <button onClick={() => scrollTo('partners')} className="hover:text-zinc-900 dark:hover:text-white transition-colors">
+              Universities
+            </button>
+            <button onClick={() => scrollTo('about')} className="hover:text-zinc-900 dark:hover:text-white transition-colors">
+              About
+            </button>
+          </nav>
+
+          <div className="hidden md:flex items-center gap-2.5">
+            <ThemeToggle theme={theme} onToggle={toggleTheme} compact />
+            <button
+              onClick={() => navigate('/login')}
+              className="h-8 px-3 rounded-md text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >
               {t.signIn}
             </button>
-            <button 
-              onClick={() => { setIsMobileMenuOpen(false); navigate('/onboarding'); }}
-              className="w-full py-4 bg-gradient-to-br from-primary to-primary-container text-white font-headline font-bold rounded-xl shadow-lg active:scale-95 transition-transform flex items-center justify-center gap-2">
-              {t.getStarted} <span className="material-symbols-outlined">arrow_forward</span>
+            <button
+              onClick={() => navigate('/onboarding')}
+              className="h-8 px-3.5 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-xs font-semibold transition-colors"
+            >
+              {t.getStarted}
             </button>
-          </nav>
+          </div>
+
+          <div className="flex md:hidden items-center gap-2">
+            <ThemeToggle theme={theme} onToggle={toggleTheme} compact />
+            <button
+              onClick={() => setIsMobileMenuOpen(true)}
+              className="p-1.5 rounded-md text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              aria-label="Open menu"
+            >
+              <span className="material-symbols-outlined text-[22px]">menu</span>
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
 
-      <main className="relative min-h-[calc(100vh-72px)] flex flex-col items-center animate-fade-in-up">
-        {/* Hero Section */}
-        <section className="w-full max-w-7xl mx-auto px-6 pt-12 pb-24 grid lg:grid-cols-12 gap-12 items-center">
-          {/* Left Content: Editorial Voice */}
-          <div className="lg:col-span-6 flex flex-col space-y-8 relative z-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-container/20 text-on-secondary-container w-fit border border-secondary-container/30">
-              <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>grade</span>
-              <span className="text-[10px] font-bold uppercase tracking-widest font-label">Ghana's #1 AI Tutor</span>
-            </div>
-            
-            <h1 className="font-headline text-5xl md:text-6xl font-extrabold text-on-surface leading-[1.1] tracking-tight transition-opacity duration-300">
-              {t.heroTitle}
-            </h1>
-            
-            <p className="text-lg md:text-xl text-on-surface-variant max-w-xl leading-relaxed transition-opacity duration-300">
-              {t.heroSub}
-            </p>
-
-            {/* Language Chips */}
-            <div className="flex flex-wrap gap-2 pt-2">
-              {availableLangs.map((lang) => (
-                <button
-                  key={lang}
-                  onClick={() => setCurrentLang(lang)}
-                  className={`px-4 py-2 rounded-full text-xs font-bold font-label flex items-center gap-2 editorial-shadow transition-all duration-300 cursor-pointer 
-                    ${currentLang === lang 
-                      ? "bg-secondary-container text-on-secondary-container shadow-md scale-105" 
-                      : "bg-surface-container-high text-on-surface hover:bg-surface-container-highest opacity-70 hover:opacity-100"}`}
-                >
-                  {lang} {currentLang === lang && <span className="material-symbols-outlined text-sm">check_circle</span>}
-                </button>
-              ))}
-            </div>
-
-            {/* CTAs */}
-            <div className="flex flex-col sm:flex-row gap-4 pt-4">
-              <button 
-                onClick={() => navigate('/onboarding')}
-                className="bg-gradient-to-br from-primary to-primary-container text-white px-8 py-4 rounded-xl font-bold font-headline text-lg shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2">
-                {t.getStarted}
-                <span className="material-symbols-outlined">arrow_forward</span>
+      {/* Mobile Drawer */}
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 z-[100] md:hidden">
+          <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" onClick={() => setIsMobileMenuOpen(false)} />
+          <div className="absolute top-0 right-0 w-72 h-full bg-white dark:bg-[#0F1521] border-l border-zinc-200 dark:border-zinc-800 p-5 flex flex-col">
+            <div className="flex items-center justify-between pb-4 border-b border-zinc-200 dark:border-zinc-800">
+              <span className="font-headline font-bold text-sm text-zinc-900 dark:text-white">SukuuPath GH</span>
+              <button
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="p-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
               </button>
-              <button 
-                onClick={() => navigate('/login')}
-                className="bg-surface-container-high text-on-surface px-8 py-4 rounded-xl font-bold font-headline text-lg hover:bg-surface-container-highest active:scale-[0.98] transition-all flex items-center justify-center">
+            </div>
+            <nav className="py-5 flex flex-col gap-2 text-sm font-medium">
+              <button onClick={() => scrollTo('features')} className="text-left px-2.5 py-2 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                Features
+              </button>
+              <button onClick={() => { setIsMobileMenuOpen(false); navigate('/code-lab'); }} className="text-left px-2.5 py-2 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                Code Lab IDE
+              </button>
+              <button onClick={() => scrollTo('partners')} className="text-left px-2.5 py-2 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                Universities
+              </button>
+              <button onClick={() => scrollTo('about')} className="text-left px-2.5 py-2 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                About
+              </button>
+            </nav>
+            <div className="mt-auto space-y-2 pt-4 border-t border-zinc-200 dark:border-zinc-800">
+              <button
+                onClick={() => { setIsMobileMenuOpen(false); navigate('/login'); }}
+                className="w-full h-10 rounded-md border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+              >
                 {t.signIn}
               </button>
+              <button
+                onClick={() => { setIsMobileMenuOpen(false); navigate('/onboarding'); }}
+                className="w-full h-10 rounded-md bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold"
+              >
+                {t.getStarted}
+              </button>
             </div>
-          </div>
-
-          {/* Right Content: Asymmetrical Illustration Grid */}
-          <div className="lg:col-span-6 relative">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="col-span-1 md:col-span-2 aspect-[16/10] rounded-3xl overflow-hidden editorial-shadow relative group animate-fade-in">
-                <img 
-                  alt="Ghanaian students learning" 
-                  className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 animate-pulse-slow" 
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuD5bWh9PmhbDuKo1OHhMDa_GnodATQDXNEqcizqxFQh_7_ELo8M0s_XpnU7LtQpOW-5It4SdZQGbOxgM6MbxFghyJPVZtGCsbIG2ZnhCh97fJlbVRCs1ko0g7pFocsT_YvftnST2PK616rWUrq_u9L5AQLZlQX1y68K3LG5ukzndG3Q2GjrK0m_zjahDpb41vpXlQ3ZvOW3a1tEL26kYcUSNiM1v7FroJr8z8HOiN6vD_jdzjua2snxggFsvVv-aTMZrosiZ7-JI1Pc"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-primary/60 to-transparent flex flex-col justify-end p-6">
-                  <span className="text-white/80 font-label text-[10px] uppercase tracking-widest font-bold">{t.bridgeTheGap}</span>
-                  <p className="text-white text-xl font-headline font-bold">{t.scholarText}</p>
-                </div>
-              </div>
-
-              {/* Bento Item 1 */}
-              <div className="bg-tertiary-container rounded-3xl p-6 editorial-shadow flex flex-col justify-between min-h-[200px] md:aspect-square relative overflow-hidden">
-                <div className="relative z-10">
-                  <span className="material-symbols-outlined text-on-tertiary-container text-4xl mb-4" style={{ fontVariationSettings: "'FILL' 1" }}>translate</span>
-                  <h3 className="text-on-tertiary-container font-headline font-bold text-lg leading-tight">{t.instantDialect}</h3>
-                </div>
-                <div className="absolute -right-4 -bottom-4 w-24 h-24 bg-tertiary rounded-full opacity-20 blur-2xl"></div>
-                <p className="text-on-tertiary-container/80 text-sm font-body mt-auto relative z-10">{t.dialectText}</p>
-              </div>
-
-              {/* Bento Item 2 */}
-              <div className="bg-secondary-container rounded-3xl p-6 editorial-shadow flex flex-col min-h-[200px] md:aspect-square relative overflow-hidden">
-                <div className="bg-white/20 backdrop-blur-md rounded-2xl p-4 mb-4 border border-white/30">
-                  <div className="flex gap-2 items-center mb-2">
-                    <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
-                    <span className="text-[10px] font-bold text-on-secondary-container uppercase tracking-tighter">AI Assistant Active</span>
-                  </div>
-                  <p className="text-xs text-on-secondary-container font-medium italic">{t.aiText}</p>
-                </div>
-                <h3 className="text-on-secondary-container font-headline font-bold text-lg leading-tight mt-auto">{t.supportTitle}</h3>
-              </div>
-            </div>
-
-            {/* Decorative Elements */}
-            <div className="absolute -top-12 -right-12 w-64 h-64 bg-primary/5 rounded-full blur-3xl -z-10"></div>
-            <div className="absolute -bottom-12 -left-12 w-48 h-48 bg-secondary/10 rounded-full blur-3xl -z-10"></div>
-          </div>
-        </section>
-
-        {/* Features Quick Look */}
-        <section id="features" className="w-full bg-surface-container-low py-24 transition-colors duration-500">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
-              <div className="max-w-2xl">
-                <h2 className="font-headline text-4xl font-bold text-on-surface mb-4 transition-opacity duration-300">{t.featureHeading}</h2>
-                <p className="text-on-surface-variant text-lg leading-relaxed transition-opacity duration-300">{t.featureSub}</p>
-              </div>
-              <div className="flex gap-2">
-                <div className="w-12 h-1 bg-primary rounded-full"></div>
-                <div className="w-4 h-1 bg-primary/20 rounded-full"></div>
-                <div className="w-4 h-1 bg-primary/20 rounded-full"></div>
-              </div>
-            </div>
-
-            <div className="grid md:grid-cols-3 gap-8">
-              {/* Feature 1 */}
-              <div className="bg-surface-container-lowest p-8 rounded-3xl editorial-shadow hover:-translate-y-1 transition-transform">
-                <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center text-primary mb-6">
-                  <span className="material-symbols-outlined text-3xl">menu_book</span>
-                </div>
-                <h4 className="font-headline font-bold text-xl mb-3">{t.feature1Title}</h4>
-                <p className="text-on-surface-variant font-body">{t.feature1Desc}</p>
-              </div>
-
-              {/* Feature 2 */}
-              <div className="bg-surface-container-lowest p-8 rounded-3xl editorial-shadow hover:-translate-y-1 transition-transform">
-                <div className="w-14 h-14 bg-green-50 rounded-2xl flex items-center justify-center text-tertiary mb-6">
-                  <span className="material-symbols-outlined text-3xl">psychology</span>
-                </div>
-                <h4 className="font-headline font-bold text-xl mb-3">{t.feature2Title}</h4>
-                <p className="text-on-surface-variant font-body">{t.feature2Desc}</p>
-              </div>
-
-              {/* Feature 3 */}
-              <div className="bg-surface-container-lowest p-8 rounded-3xl editorial-shadow hover:-translate-y-1 transition-transform">
-                <div className="w-14 h-14 bg-amber-50 rounded-2xl flex items-center justify-center text-secondary mb-6">
-                  <span className="material-symbols-outlined text-3xl">quiz</span>
-                </div>
-                <h4 className="font-headline font-bold text-xl mb-3">{t.feature3Title}</h4>
-                <p className="text-on-surface-variant font-body">{t.feature3Desc}</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Trust / Partners Subtle Bar */}
-        <div id="partners" className="w-full py-12 flex flex-col items-center gap-8 border-t border-outline-variant/10">
-          <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-[0.2em] font-label">{t.trustedBy}</span>
-          <div className="flex flex-wrap justify-center gap-12 grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition-all duration-500">
-            <span className="font-headline font-extrabold text-xl text-on-surface">UENR</span>
-            <span className="font-headline font-extrabold text-xl text-on-surface">LEGON</span>
-            <span className="font-headline font-extrabold text-xl text-on-surface">KNUST</span>
-            <span className="font-headline font-extrabold text-xl text-on-surface">UCC</span>
-            <span className="font-headline font-extrabold text-xl text-on-surface">UPSA</span>
           </div>
         </div>
+      )}
+
+      <main>
+        {/* Hero Section */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-14 pb-20 lg:pt-20 lg:pb-24">
+          <div className="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+            {/* Left Column */}
+            <div className="lg:col-span-6 space-y-6">
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0F1521] text-[11px] font-mono text-zinc-600 dark:text-zinc-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <span>{t.eyebrow}</span>
+              </div>
+
+              <h1 className="font-headline text-4xl sm:text-5xl font-extrabold tracking-tight text-zinc-900 dark:text-white leading-[1.1]">
+                {t.heroTitle}
+              </h1>
+
+              <p className="text-[15px] sm:text-base text-zinc-600 dark:text-zinc-400 max-w-xl leading-relaxed">
+                {t.heroSub}
+              </p>
+
+              {/* Segmented Language Switcher */}
+              <div className="pt-1">
+                <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0F1521]">
+                  {availableLangs.map((lang) => {
+                    const active = currentLang === lang;
+                    return (
+                      <button
+                        key={lang}
+                        type="button"
+                        onClick={() => setCurrentLang(lang)}
+                        className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                          active
+                            ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 font-semibold'
+                            : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                        }`}
+                      >
+                        {lang}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Primary CTAs */}
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <button
+                  onClick={() => navigate('/onboarding')}
+                  className="h-11 px-6 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 font-semibold text-sm inline-flex items-center gap-2 transition-colors"
+                >
+                  <span>{t.getStarted}</span>
+                  <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </button>
+                <button
+                  onClick={() => navigate('/login')}
+                  className="h-11 px-5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#0F1521] hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-medium text-sm transition-colors"
+                >
+                  {t.signIn}
+                </button>
+              </div>
+            </div>
+
+            {/* Right Column: Clean Interactive-Style Product Preview */}
+            <div className="lg:col-span-6">
+              <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0F1521] shadow-sm overflow-hidden">
+                {/* Window Chrome */}
+                <div className="h-9 px-3.5 border-b border-zinc-200 dark:border-zinc-800 bg-[#FAFAFA] dark:bg-[#131A28] flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-xs font-mono text-zinc-600 dark:text-zinc-400">
+                    <span className="w-2 h-2 rounded-full bg-sky-500" />
+                    <span>main.py</span>
+                    <span className="text-zinc-300 dark:text-zinc-700">|</span>
+                    <span className="text-[11px]">SukuuPath Code Lab</span>
+                  </div>
+                  <span className="px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 font-mono text-[10px] font-medium">
+                    EN ↔ TWI
+                  </span>
+                </div>
+
+                {/* Code Snippet */}
+                <div className="p-4 bg-[#0D1117] text-zinc-200 font-mono text-xs leading-relaxed border-b border-zinc-200 dark:border-zinc-800 overflow-x-auto">
+                  <div>
+                    <span className="text-zinc-500 select-none mr-3">1</span>
+                    <span className="text-sky-400">def</span> <span className="text-amber-300">analyze_grades</span>(scores, pass_mark=<span className="text-emerald-300">50</span>):
+                  </div>
+                  <div>
+                    <span className="text-zinc-500 select-none mr-3">2</span>
+                    {'    '}<span className="text-sky-400">for</span> i <span className="text-sky-400">in</span> <span className="text-amber-300">range</span>(<span className="text-amber-300">len</span>(scores) - <span className="text-emerald-300">1</span>):
+                    <span className="text-red-400 ml-2"># off-by-one</span>
+                  </div>
+                  <div>
+                    <span className="text-zinc-500 select-none mr-3">3</span>
+                    {'        '}<span className="text-sky-400">if</span> scores[i] {'>'} pass_mark: passed += <span className="text-emerald-300">1</span>
+                  </div>
+                </div>
+
+                {/* Code-Switching Tutor Exchange */}
+                <div className="p-4 space-y-3 text-xs">
+                  <div className="flex justify-end">
+                    <div className="max-w-[85%] rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 px-3 py-2 leading-relaxed">
+                      Adɛn nti na me <code className="font-mono opacity-80">for</code> loop no gya last score no wɔ <code className="font-mono opacity-80">scores</code> list no mu?
+                    </div>
+                  </div>
+                  <div className="flex justify-start">
+                    <div className="max-w-[90%] rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FAFAFA] dark:bg-[#141B29] text-zinc-700 dark:text-zinc-300 px-3 py-2.5 leading-relaxed">
+                      Hwɛ line 2: <code className="font-mono text-zinc-900 dark:text-white bg-zinc-200/70 dark:bg-zinc-800 px-1 rounded">range(len(scores) - 1)</code> bɛgya last index no wɔ akyi. Sesa no yɛ <code className="font-mono text-zinc-900 dark:text-white bg-zinc-200/70 dark:bg-zinc-800 px-1 rounded">range(len(scores))</code>, na sesa <code className="font-mono text-zinc-900 dark:text-white bg-zinc-200/70 dark:bg-zinc-800 px-1 rounded">{'>'}</code> kɔ <code className="font-mono text-zinc-900 dark:text-white bg-zinc-200/70 dark:bg-zinc-800 px-1 rounded">{'>='}</code>.
+                    </div>
+                  </div>
+                </div>
+
+                {/* Footer Strip */}
+                <div className="px-4 py-2.5 border-t border-zinc-200 dark:border-zinc-800 bg-[#FAFAFA] dark:bg-[#131A28] flex items-center justify-between text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                  <span>Pyodide Python 3.12 · 4/4 tests</span>
+                  <button
+                    onClick={() => navigate('/code-lab')}
+                    className="text-zinc-900 dark:text-white font-semibold hover:underline"
+                  >
+                    Open Code Lab →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Features Section */}
+        <section id="features" className="border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0F1521] py-20">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6">
+            <div className="max-w-2xl mb-12">
+              <h2 className="font-headline text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
+                {t.featureHeading}
+              </h2>
+              <p className="mt-3 text-[15px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                {t.featureSub}
+              </p>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                { icon: 'terminal', title: t.feature1Title, desc: t.feature1Desc },
+                { icon: 'translate', title: t.feature2Title, desc: t.feature2Desc },
+                { icon: 'short_text', title: t.feature3Title, desc: t.feature3Desc },
+                { icon: 'quiz', title: t.feature4Title, desc: t.feature4Desc },
+              ].map((item) => (
+                <div
+                  key={item.title}
+                  className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-[#FAFAFA] dark:bg-[#0B0F17] p-5 flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="w-9 h-9 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0F1521] flex items-center justify-center text-zinc-800 dark:text-zinc-200 mb-4">
+                      <span className="material-symbols-outlined text-[19px]">{item.icon}</span>
+                    </div>
+                    <h3 className="font-headline font-bold text-[15px] text-zinc-900 dark:text-white mb-2">
+                      {item.title}
+                    </h3>
+                    <p className="text-[13px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                      {item.desc}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* University Trust Strip */}
+        <section id="partners" className="border-t border-zinc-200 dark:border-zinc-800 py-12">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center gap-6">
+            <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
+              {t.trustedBy}
+            </span>
+            <div className="flex flex-wrap justify-center gap-x-10 gap-y-3 text-sm font-headline font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
+              <span>UENR</span>
+              <span>LEGON</span>
+              <span>KNUST</span>
+              <span>UCC</span>
+              <span>UPSA</span>
+            </div>
+          </div>
+        </section>
       </main>
 
-      {/* Footer Area */}
-      <footer id="about" className="bg-white px-6 py-12 border-t border-outline-variant/10 pb-24 md:pb-12 transition-colors duration-500">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex flex-col items-center md:items-start gap-2">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-primary rounded-md flex items-center justify-center text-white">
-                <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>auto_stories</span>
-              </div>
-              <span className="text-lg font-black text-blue-900 font-headline">SukuuPath GH</span>
+      {/* Footer */}
+      <footer id="about" className="border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0F1521]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <div className="w-6 h-6 rounded bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 flex items-center justify-center font-mono font-bold text-[10px]">
+              SP
             </div>
-            <p className="text-xs text-on-surface-variant font-body">© 2026 Academic Intelligence for Ghana. All rights reserved.</p>
+            <span className="text-xs text-zinc-500 dark:text-zinc-400">
+              © 2026 SukuuPath GH · Academic Intelligence & Linguistic Justice for Ghana
+            </span>
           </div>
-          <div className="flex gap-8 text-xs font-bold font-label uppercase tracking-widest text-on-surface-variant">
-            <button onClick={() => alert("Privacy policy is currently being drafted by SukuuPath legal.")} className="hover:text-primary transition-colors cursor-pointer">Privacy</button>
-            <button onClick={() => alert("Terms of Service will be available upon full beta release.")} className="hover:text-primary transition-colors cursor-pointer">Terms</button>
-            <button onClick={() => alert("Contact us at developers: Jephthah Lanor & Nicholas Baffoe (UENR)")} className="hover:text-primary transition-colors cursor-pointer">Contact</button>
+
+          <div className="flex items-center gap-6 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            <button onClick={() => navigate('/ide-research')} className="hover:text-zinc-900 dark:hover:text-white transition-colors">
+              Research Telemetry
+            </button>
+            <button onClick={() => alert('Privacy policy is maintained by the SukuuPath GH team.')} className="hover:text-zinc-900 dark:hover:text-white transition-colors">
+              Privacy
+            </button>
+            <button onClick={() => alert('Contact: Jephthah Lanor & Nicholas Baffoe (UENR)')} className="hover:text-zinc-900 dark:hover:text-white transition-colors">
+              Contact
+            </button>
           </div>
         </div>
       </footer>
-
-      {/* Bottom Mobile Nav Shell Removed */}
     </div>
   );
 };

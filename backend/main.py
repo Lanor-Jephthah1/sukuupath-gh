@@ -1,8 +1,10 @@
 from fastapi import FastAPI, Depends, HTTPException, status, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 from typing import List, Optional, Dict
+import csv
 import json
 import shutil
 
@@ -17,6 +19,8 @@ from dotenv import load_dotenv
 import models
 import schemas
 import crud
+import ide_tasks
+import ide_prompts
 from database import engine, get_db
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -701,6 +705,161 @@ def delete_academic_material(material_id: str, db: Session = Depends(get_db)):
     # Or we can just let Firebase manage references. 
     crud.delete_material(db=db, material_id=material_id)
     return {"message": "Material deleted successfully"}
+
+
+# --- CODE-SWITCHING IDE RESEARCH ENDPOINTS ---
+
+@app.get("/api/ide/tasks")
+def get_ide_tasks():
+    """Return the curated Python programming tasks and A/B/C condition metadata."""
+    return {
+        "tasks": ide_tasks.list_ide_tasks(),
+        "conditions": ide_prompts.CONDITION_META,
+    }
+
+
+@app.post("/api/ide/sessions", response_model=schemas.IdeSessionResponse)
+def start_ide_session(req: schemas.IdeSessionCreate):
+    """Initialize a new IDE experiment session (supports balanced auto-assignment or explicit A/B/C)."""
+    task = ide_tasks.get_ide_task(req.task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail=f"Unknown IDE task: {req.task_id}")
+    return crud.create_ide_session(req)
+
+
+@app.post("/api/ide/chat", response_model=schemas.IdeChatResponse)
+async def ide_assistant_chat(req: schemas.IdeChatRequest):
+    """Condition-enforced Gemini IDE assistant with automatic timestamped code-switching telemetry."""
+    task = ide_tasks.get_ide_task(req.task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail=f"Unknown IDE task: {req.task_id}")
+
+    cond = (req.condition or "C").strip().upper()
+    if cond not in ("A", "B", "C"):
+        raise HTTPException(status_code=400, detail="Condition must be A, B, or C")
+
+    session = crud.get_ide_session(req.session_id) or {}
+    previous_mode = session.get("last_language_mode")
+    previous_interaction_id = session.get("last_interaction_id")
+
+    latest_user_message = ""
+    for msg in reversed(req.messages):
+        if msg.get("role") == "user":
+            latest_user_message = msg.get("content", "")
+            break
+
+    analysis = ide_prompts.analyze_code_switch(
+        message=latest_user_message,
+        previous_mode=previous_mode,
+        has_console_error=req.has_console_error,
+    )
+
+    reply_text = ""
+    interaction_id = None
+    provider = "gemini"
+
+    if os.getenv("GEMINI_API_KEY", "").strip():
+        try:
+            reply_text, interaction_id, provider = await ide_prompts.generate_ide_reply_with_gemini(
+                condition=cond,
+                task=task,
+                messages=req.messages,
+                code_snapshot=req.code_snapshot,
+                console_output=req.console_output,
+                previous_interaction_id=previous_interaction_id,
+            )
+        except Exception as exc:
+            print("Gemini IDE assistant error:", str(exc))
+            if NEXTTOKEN_API_KEY:
+                system_instruction = ide_prompts.build_condition_system_instruction(cond, task)
+                fallback_messages = [{"role": "system", "content": system_instruction}]
+                if req.code_snapshot:
+                    fallback_messages.append({
+                        "role": "system",
+                        "content": f"Student's current code:\n```python\n{req.code_snapshot}\n```\nConsole:\n{req.console_output or 'None'}",
+                    })
+                fallback_messages.extend(req.messages[-10:])
+                reply_text = await call_nexttoken(fallback_messages, temperature=0.4)
+                provider = "nexttoken:fallback"
+            else:
+                raise HTTPException(status_code=502, detail=f"Gemini API error: {str(exc)}")
+    elif NEXTTOKEN_API_KEY:
+        system_instruction = ide_prompts.build_condition_system_instruction(cond, task)
+        fallback_messages = [{"role": "system", "content": system_instruction}]
+        if req.code_snapshot:
+            fallback_messages.append({
+                "role": "system",
+                "content": f"Student's current code:\n```python\n{req.code_snapshot}\n```\nConsole:\n{req.console_output or 'None'}",
+            })
+        fallback_messages.extend(req.messages[-10:])
+        reply_text = await call_nexttoken(fallback_messages, temperature=0.4)
+        provider = "nexttoken:fallback"
+    else:
+        raise HTTPException(
+            status_code=500,
+            detail="GEMINI_API_KEY is not configured. Add GEMINI_API_KEY to backend/.env (or Vercel env vars).",
+        )
+
+    logged = crud.log_ide_chat_event(
+        session_id=req.session_id,
+        task_id=req.task_id,
+        condition=cond,
+        user_message=latest_user_message,
+        assistant_reply=reply_text,
+        analysis=analysis,
+        provider=provider,
+        interaction_id=interaction_id,
+    )
+
+    return {
+        "reply": reply_text,
+        "provider": provider,
+        "turn_index": logged["turn_index"],
+        "timestamp": logged["timestamp"],
+        "analysis": analysis,
+    }
+
+
+@app.post("/api/ide/runs", response_model=schemas.IdeRunLogResponse)
+def log_ide_run(req: schemas.IdeRunLogRequest):
+    """Log a Python test execution attempt and record time-to-completion on first full pass."""
+    return crud.log_ide_run_event(req)
+
+
+@app.post("/api/ide/surveys", response_model=schemas.IdeSurveyResponse)
+def submit_ide_survey(req: schemas.IdeSurveyRequest):
+    """Store post-task qualitative cognitive load and frustration metrics."""
+    return crud.save_ide_survey(req)
+
+
+@app.get("/api/ide/telemetry/summary")
+def get_ide_telemetry_summary():
+    """Return aggregate A/B/C quantitative and qualitative research telemetry."""
+    return crud.get_ide_telemetry_summary()
+
+
+@app.get("/api/ide/telemetry/export")
+def export_ide_telemetry(format: str = "json"):
+    """Export anonymized event-level research telemetry as JSON or CSV."""
+    rows = crud.export_ide_telemetry_rows()
+    if format.lower() == "csv":
+        output = io.StringIO()
+        fieldnames = [
+            "timestamp", "session_id", "participant_code", "task_id", "condition",
+            "turn_index", "language_mode", "switch_event", "switch_direction",
+            "switch_trigger", "twi_tokens", "tech_terms", "session_passed",
+            "time_to_completion_sec", "cognitive_load", "frustration_level",
+            "explanation_clarity", "naturalness_score", "message_preview",
+        ]
+        writer = csv.DictWriter(output, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+        return PlainTextResponse(
+            content=output.getvalue(),
+            media_type="text/csv",
+            headers={"Content-Disposition": "attachment; filename=sukuupath_ide_telemetry.csv"},
+        )
+    return {"count": len(rows), "rows": rows}
 
 
 @app.get("/")

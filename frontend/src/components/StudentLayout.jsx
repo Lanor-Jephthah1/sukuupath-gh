@@ -7,7 +7,7 @@ const StudentLayout = ({ children, hideSidebar = false }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { theme, toggleTheme } = useAppTheme();
-  
+
   const [userName, setUserName] = useState('Kofi Mensah');
   const [userProfile, setUserProfile] = useState({ school: 'UG', level: '300' });
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -16,119 +16,207 @@ const StudentLayout = ({ children, hideSidebar = false }) => {
     const stored = localStorage.getItem('userAccount');
     if (stored) {
       const acc = JSON.parse(stored);
-      setUserName(`${acc.first_name || acc.firstName || ''} ${acc.last_name || acc.lastName || ''}`);
+      setUserName(`${acc.first_name || acc.firstName || ''} ${acc.last_name || acc.lastName || ''}`.trim() || 'Student');
       setUserProfile({ school: acc.school || 'UG', level: acc.level || '300' });
     }
   }, []);
 
-
-  const sideNavLinks = [
+  const primaryNavLinks = [
     { name: 'Dashboard', path: '/student-dashboard', icon: 'dashboard' },
-    { name: 'Translate', path: '/translation', icon: 'g_translate', fill: true },
-    { name: 'Simplify', path: '/simplify', icon: 'auto_awesome' },
-    { name: 'Summaries', path: '/summaries', icon: 'summarize', fill: true },
-    { name: 'Study Notes', path: '/notes', icon: 'import_contacts', fill: true },
-    { name: 'Ask AI', path: '/ai-chat', icon: 'psychology', fill: true },
+    { name: 'Code Lab IDE', path: '/code-lab', icon: 'terminal' },
+    { name: 'Translate', path: '/translation', icon: 'translate' },
+    { name: 'Simplify', path: '/simplify', icon: 'short_text' },
+    { name: 'Summaries', path: '/summaries', icon: 'summarize' },
+    { name: 'Study Notes', path: '/notes', icon: 'description' },
+    { name: 'Ask AI', path: '/ai-chat', icon: 'forum' },
     { name: 'Quizzes', path: '/quiz', icon: 'quiz' },
-    { name: 'Library', path: '/library', icon: 'menu_book' },
+    { name: 'Library', path: '/library', icon: 'folder' },
+  ];
+
+  const researchNavLinks = [
+    { name: 'IDE Research', path: '/ide-research', icon: 'analytics' },
+    { name: 'Audit Log', path: '/audit', icon: 'fact_check' },
   ];
 
   return (
-    <div className="bg-[#fcf9f8] text-[#1b1b1c] font-body min-h-screen dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300">
-      
+    <div className="bg-[#FAFAFA] text-zinc-900 font-body min-h-screen dark:bg-[#0B0F17] dark:text-zinc-100 transition-colors duration-200">
       {/* Top App Bar */}
-      <header className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-[12px] sticky top-0 z-40 flex justify-between items-center w-full px-6 py-4 shadow-sm border-b border-transparent dark:border-slate-800 transition-colors">
-        <div className="flex items-center gap-4">
-          <button onClick={() => setIsSidebarOpen(true)} className="lg:hidden p-1 text-[#434653] dark:text-slate-300 hover:text-[#00366c] transition-colors focus:outline-none">
-            <span className="material-symbols-outlined text-[26px]">menu</span>
-          </button>
-          <h1 onClick={() => navigate('/student-dashboard')} className="text-2xl font-black text-[#00366c] dark:text-sky-400 tracking-tighter font-headline cursor-pointer hidden sm:block lg:block">SukuuPath GH</h1>
-        </div>
-        <div className="flex items-center gap-4">
-          <div className="hidden md:flex items-center bg-[#f0eded] dark:bg-slate-800 rounded-full px-4 py-2 w-72 lg:w-96 border border-transparent dark:border-slate-700">
-            <span className="material-symbols-outlined text-[#737784] dark:text-slate-400">search</span>
-            <input className="bg-transparent border-none focus:ring-0 text-sm w-full font-body ml-2 outline-none dark:text-white placeholder-[#737784] dark:placeholder-slate-400" placeholder="Ask a question..." type="text" />
-          </div>
-          <div className="flex items-center gap-1 sm:gap-2">
-            <ThemeToggle theme={theme} onToggle={toggleTheme} />
-            <button className="p-2 text-[#434653] dark:text-slate-300 hover:text-[#00366c] dark:hover:text-sky-400 transition-colors hidden sm:block">
-              <span className="material-symbols-outlined">notifications</span>
+      <header className="h-14 bg-white/90 dark:bg-[#0F1521]/90 backdrop-blur-md sticky top-0 z-40 flex justify-between items-center w-full px-4 sm:px-6 border-b border-zinc-200 dark:border-zinc-800 transition-colors">
+        <div className="flex items-center gap-3">
+          {!hideSidebar && (
+            <button
+              onClick={() => setIsSidebarOpen(true)}
+              className="lg:hidden p-1.5 rounded-md text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors focus:outline-none"
+              aria-label="Open navigation"
+            >
+              <span className="material-symbols-outlined text-[22px]">menu</span>
             </button>
-            <div className="flex items-center gap-2 pl-3 ml-1 border-l border-slate-200 dark:border-slate-700">
-               <div className="w-8 h-8 rounded-full bg-[#00366c] text-white flex items-center justify-center font-bold text-xs uppercase shadow-sm">
-                 {userName.charAt(0)}
-               </div>
-               <span className="hidden lg:block text-sm font-bold text-[#00366c] dark:text-sky-400">Account</span>
+          )}
+          <button
+            onClick={() => navigate('/student-dashboard')}
+            className="flex items-center gap-2.5 text-left focus:outline-none group"
+          >
+            <div className="w-7 h-7 rounded-md bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 flex items-center justify-center font-mono font-bold text-xs tracking-tighter">
+              SP
             </div>
+            <div className="hidden sm:flex items-baseline gap-1.5">
+              <span className="text-[15px] font-headline font-bold tracking-tight text-zinc-900 dark:text-white">
+                SukuuPath
+              </span>
+              <span className="text-[11px] font-mono font-medium text-zinc-500 dark:text-zinc-400">GH</span>
+            </div>
+          </button>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => navigate('/code-lab')}
+            className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >
+            <span className="material-symbols-outlined text-[15px]">terminal</span>
+            <span>Open Code Lab</span>
+          </button>
+
+          <ThemeToggle theme={theme} onToggle={toggleTheme} />
+
+          <div className="flex items-center gap-2 pl-3 border-l border-zinc-200 dark:border-zinc-800">
+            <div className="w-7 h-7 rounded-full bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 flex items-center justify-center font-semibold text-xs uppercase">
+              {userName.charAt(0)}
+            </div>
+            <span className="hidden lg:block text-xs font-medium text-zinc-700 dark:text-zinc-300 max-w-[140px] truncate">
+              {userName}
+            </span>
           </div>
         </div>
       </header>
 
-      <div className="flex min-h-[calc(100vh-73px)] relative overflow-x-hidden">
-          
-          {/* Mobile Overlay */}
-          {(!hideSidebar && isSidebarOpen) && (
-            <div 
-              onClick={() => setIsSidebarOpen(false)} 
-              className="fixed inset-0 bg-black/60 z-[50] lg:hidden backdrop-blur-sm transition-opacity"
-            />
-          )}
+      <div className="flex min-h-[calc(100vh-56px)] relative overflow-x-hidden">
+        {/* Mobile Overlay */}
+        {!hideSidebar && isSidebarOpen && (
+          <div
+            onClick={() => setIsSidebarOpen(false)}
+            className="fixed inset-0 bg-black/50 z-[50] lg:hidden backdrop-blur-[2px] transition-opacity"
+          />
+        )}
 
-          {/* Side Navigation (Responsive Fixed) */}
-          {!hideSidebar && (
-            <aside className={`fixed top-0 lg:top-[73px] bottom-0 left-0 w-72 lg:w-64 flex flex-col bg-slate-50 dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-[60] lg:z-30 transition-transform duration-300 ease-in-out ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
-              <div className="p-6 overflow-y-auto no-scrollbar">
-                
-                {/* Mobile Sidebar Header */}
-                <div className="flex items-center justify-between lg:hidden mb-8 pb-4 border-b border-slate-200 dark:border-slate-800 mt-2">
-                  <h2 className="text-2xl font-black text-[#00366c] dark:text-sky-400 tracking-tighter font-headline">SukuuPath GH</h2>
-                  <button onClick={() => setIsSidebarOpen(false)} className="p-1.5 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white bg-slate-200 dark:bg-slate-800 rounded-lg">
-                    <span className="material-symbols-outlined text-[20px]">close</span>
-                  </button>
-                </div>
+        {/* Side Navigation */}
+        {!hideSidebar && (
+          <aside
+            className={`fixed top-0 lg:top-14 bottom-0 left-0 w-64 lg:w-60 flex flex-col bg-white dark:bg-[#0F1521] border-r border-zinc-200 dark:border-zinc-800 z-[60] lg:z-30 transition-transform duration-200 ease-out ${
+              isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+            }`}
+          >
+            <div className="p-4 flex-1 overflow-y-auto no-scrollbar space-y-5">
+              {/* Mobile Sidebar Header */}
+              <div className="flex items-center justify-between lg:hidden pb-3 border-b border-zinc-200 dark:border-zinc-800">
+                <span className="text-base font-headline font-bold tracking-tight text-zinc-900 dark:text-white">
+                  SukuuPath GH
+                </span>
+                <button
+                  onClick={() => setIsSidebarOpen(false)}
+                  className="p-1 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white rounded-md"
+                >
+                  <span className="material-symbols-outlined text-[18px]">close</span>
+                </button>
+              </div>
 
-                <div className="flex items-center gap-3 mb-8">
-                  <div className="w-12 h-12 rounded-full overflow-hidden bg-[#004d95] text-white flex items-center justify-center font-bold text-xl uppercase">
-                     {userName.charAt(0)}
+              {/* Compact Profile Strip */}
+              <div className="flex items-center gap-2.5 px-2 py-2 rounded-md border border-zinc-200/80 dark:border-zinc-800 bg-[#FAFAFA] dark:bg-zinc-900/60">
+                <div className="w-8 h-8 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 flex items-center justify-center font-semibold text-xs uppercase shrink-0">
+                  {userName.charAt(0)}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-zinc-900 dark:text-white truncate" title={userName}>
+                    {userName}
                   </div>
-                  <div className="overflow-hidden">
-                    <h3 className="font-headline font-bold text-[#1b1b1c] dark:text-white truncate" title={userName}>{userName}</h3>
-                    <p className="text-[11px] text-[#434653] dark:text-slate-400 uppercase tracking-wider font-bold truncate p-0.5">{userProfile.school} - L{userProfile.level}</p>
+                  <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
+                    {userProfile.school} · L{userProfile.level}
                   </div>
                 </div>
-                <nav className="space-y-1">
-                  {sideNavLinks.map(link => {
-                     const active = location.pathname.includes(link.path);
-                     return (
-                       <button key={link.name} onClick={() => { navigate(link.path); setIsSidebarOpen(false); }} className={`w-full flex items-center gap-3 rounded-lg px-4 py-3 mx-2 transition-all font-semibold ${active ? 'bg-blue-50 text-blue-800 dark:bg-sky-500/20 dark:text-sky-300 font-bold' : 'text-slate-600 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800'}`}>
-                         <span className="material-symbols-outlined" style={{fontVariationSettings: (active || link.fill) ? "'FILL' 1" : "'FILL' 0"}}>{link.icon}</span>
-                         <span>{link.name}</span>
-                       </button>
-                     );
+              </div>
+
+              {/* Primary Workspace Navigation */}
+              <div className="space-y-1">
+                <div className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                  Workspace
+                </div>
+                <nav className="space-y-0.5">
+                  {primaryNavLinks.map((link) => {
+                    const active = location.pathname === link.path || location.pathname.startsWith(`${link.path}/`);
+                    return (
+                      <button
+                        key={link.name}
+                        onClick={() => {
+                          navigate(link.path);
+                          setIsSidebarOpen(false);
+                        }}
+                        className={`w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] transition-colors ${
+                          active
+                            ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 font-medium'
+                            : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100 font-normal'
+                        }`}
+                      >
+                        <span className="material-symbols-outlined text-[18px]">{link.icon}</span>
+                        <span>{link.name}</span>
+                      </button>
+                    );
                   })}
                 </nav>
               </div>
-              <div className="mt-auto p-4 space-y-4">
-                <button className="w-full py-3 px-4 bg-gradient-to-br from-[#00366c] to-[#004d95] text-white rounded-xl font-bold text-[13px] shadow-sm active:scale-95 transition-all outline-none">
-                    Upgrade to Premium
-                </button>
-                <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
-                  <button onClick={() => navigate('/settings')} className={`w-full flex items-center gap-3 px-4 py-2 transition-colors outline-none ${location.pathname === '/settings' ? 'text-[#00366c] dark:text-sky-400 font-bold' : 'text-slate-600 hover:text-[#00366c] dark:text-slate-400 dark:hover:text-sky-400'}`}>
-                    <span className="material-symbols-outlined" style={{fontVariationSettings: location.pathname === '/settings' ? "'FILL' 1" : "'FILL' 0"}}>settings</span>
-                    <span className="text-sm font-medium">Settings</span>
-                  </button>
+
+              {/* Research & Oversight Navigation */}
+              <div className="space-y-1 pt-2 border-t border-zinc-200 dark:border-zinc-800">
+                <div className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                  Research & Audit
                 </div>
+                <nav className="space-y-0.5">
+                  {researchNavLinks.map((link) => {
+                    const active = location.pathname === link.path || location.pathname.startsWith(`${link.path}/`);
+                    return (
+                      <button
+                        key={link.name}
+                        onClick={() => {
+                          navigate(link.path);
+                          setIsSidebarOpen(false);
+                        }}
+                        className={`w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] transition-colors ${
+                          active
+                            ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 font-medium'
+                            : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100 font-normal'
+                        }`}
+                      >
+                        <span className="material-symbols-outlined text-[18px]">{link.icon}</span>
+                        <span>{link.name}</span>
+                      </button>
+                    );
+                  })}
+                </nav>
               </div>
-            </aside>
-          )}
+            </div>
 
-          {/* Main Canvas Context */}
-          <main className={`flex-1 w-full ${!hideSidebar ? 'lg:ml-64' : ''} pb-12`}>
-             {children}
-          </main>
+            {/* Footer Settings */}
+            <div className="p-3 border-t border-zinc-200 dark:border-zinc-800">
+              <button
+                onClick={() => {
+                  navigate('/settings');
+                  setIsSidebarOpen(false);
+                }}
+                className={`w-full flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] transition-colors ${
+                  location.pathname === '/settings'
+                    ? 'bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-white font-medium'
+                    : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[18px]">settings</span>
+                <span>Settings</span>
+              </button>
+            </div>
+          </aside>
+        )}
+
+        {/* Main Canvas Context */}
+        <main className={`flex-1 w-full ${!hideSidebar ? 'lg:ml-60' : ''} pb-12`}>{children}</main>
       </div>
-
-
     </div>
   );
 };

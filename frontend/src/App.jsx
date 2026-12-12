@@ -19,6 +19,8 @@ import QuizGeneratorPage from './pages/QuizGeneratorPage';
 import LibraryPage from './pages/LibraryPage';
 import AdminDashboard from './pages/AdminDashboard';
 import AuditDashboard from './pages/AuditDashboard';
+import CodeLabIDEPage from './pages/CodeLabIDEPage';
+import IdeTelemetryDashboard from './pages/IdeTelemetryDashboard';
 import ProtectedRoute from './components/ProtectedRoute';
 import { applyTheme, getStoredTheme } from './utils/theme';
 
@@ -53,6 +55,8 @@ function App() {
           <Route path="/notes" element={<StudyNotesPage />} />
           <Route path="/settings" element={<SettingsScreen />} />
           <Route path="/audit" element={<AuditDashboard />} />
+          <Route path="/code-lab" element={<CodeLabIDEPage />} />
+          <Route path="/ide-research" element={<IdeTelemetryDashboard />} />
         </Route>
       </Routes>
     </BrowserRouter>

@@ -172,3 +172,97 @@ class MaterialResponse(BaseModel):
     created_at: str
     class Config:
         orm_mode = True
+
+
+# ── Code-Switching IDE Research Study ─────────────────────────────────────────
+
+class IdeSessionCreate(BaseModel):
+    user_id: Optional[str] = None
+    participant_code: Optional[str] = None
+    task_id: str
+    condition: Optional[str] = "auto"  # "A" | "B" | "C" | "auto"
+    blind_mode: bool = True
+
+
+class IdeSessionResponse(BaseModel):
+    id: str
+    user_id: Optional[str] = None
+    participant_code: str
+    task_id: str
+    condition: str
+    condition_label: str
+    condition_short_label: str
+    blind_mode: bool = True
+    started_at: str
+    completed_at: Optional[str] = None
+    time_to_completion_sec: Optional[float] = None
+    turn_count: int = 0
+    run_count: int = 0
+    code_switch_count: int = 0
+    passed: bool = False
+
+
+class IdeChatRequest(BaseModel):
+    session_id: str
+    task_id: str
+    condition: str
+    messages: List[dict]
+    code_snapshot: Optional[str] = None
+    console_output: Optional[str] = None
+    has_console_error: bool = False
+
+
+class CodeSwitchAnalysis(BaseModel):
+    language_mode: str
+    switch_event: bool
+    switch_direction: str
+    switch_trigger: str
+    twi_tokens: List[str] = []
+    tech_terms: List[str] = []
+
+
+class IdeChatResponse(BaseModel):
+    reply: str
+    provider: str
+    turn_index: int
+    timestamp: str
+    analysis: CodeSwitchAnalysis
+
+
+class IdeRunLogRequest(BaseModel):
+    session_id: str
+    task_id: str
+    code_snapshot: str
+    passed: bool
+    passed_tests: int
+    total_tests: int
+    stderr: Optional[str] = None
+    duration_ms: Optional[int] = None
+
+
+class IdeRunLogResponse(BaseModel):
+    id: str
+    session_id: str
+    passed: bool
+    passed_tests: int
+    total_tests: int
+    timestamp: str
+    time_to_completion_sec: Optional[float] = None
+
+
+class IdeSurveyRequest(BaseModel):
+    session_id: str
+    task_id: str
+    condition: str
+    cognitive_load: int         # 1 (very low) - 5 (very high)
+    frustration_level: int      # 1 (none) - 5 (very high)
+    explanation_clarity: int    # 1 (poor) - 5 (excellent)
+    naturalness_score: int      # 1 (unnatural) - 5 (very natural)
+    notes: Optional[str] = None
+
+
+class IdeSurveyResponse(BaseModel):
+    id: str
+    session_id: str
+    condition: str
+    created_at: str

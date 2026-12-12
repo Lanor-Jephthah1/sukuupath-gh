@@ -8,6 +8,7 @@ backend/.venv-backend/
 backend/__pycache__/
 backend/*.pyc
 backend/firebase_credentials.json
+backend/local_ide_telemetry.json
 backend/uploads/
 backend/*.db
 frontend/node_modules/
